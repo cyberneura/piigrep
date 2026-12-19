@@ -4,6 +4,11 @@ Find personal information in files, on-device.
 
 Website: https://www.cyberneura.com/app/piigrep
 
+![Searching a CSV file and a file with full-width digits, then asking the on-device model about a memo](docs/images/demo.gif)
+
+piigrep walks a directory like `grep -r` and reports each piece of personal
+information it finds as `path:line:kind:value`.
+
 ```console
 $ piigrep ~/exports
 customers.csv:2:email:taro@example.jp
@@ -11,20 +16,26 @@ customers.csv:2:phone:090-1234-5678
 customers.csv:5:my_number:123456789018
 ```
 
-piigrep walks a directory like `grep -r` and reports each piece of personal
-information it finds as `path:line:kind:value`. It runs in two tiers:
+## What it can do
+
+**[See every feature with screenshots →](docs/features.md)**
 
 - **Patterns** (default, fast): email addresses, Japanese phone numbers, postal
-  codes, My Numbers (マイナンバー) and credit card numbers. My Numbers must pass
-  their check digit and card numbers the Luhn check, and a number that is part
-  of a longer ID is ignored. Full-width digits (`０９０ー１２３４ー５６７８`)
-  are understood, and values are reported as written.
+  codes, My Numbers (マイナンバー) and credit card numbers.
+- **Fewer false alarms.** My Numbers must pass their check digit and card
+  numbers the Luhn check, and a number that is part of a longer ID is ignored.
+- **Full-width digits and Shift_JIS.** `０９０ー１２３４ー５６７８` is
+  understood and reported as written. Files are read as UTF-8, as Shift_JIS
+  when they are not UTF-8, or as UTF-16 when they start with a BOM. Binary
+  files are skipped.
+- **`.env` files and ignored files too.** Hidden files and files listed in
+  `.gitignore` are searched by default, since that is where exports and dumps
+  sit.
 - **The on-device model** (`--fm`, macOS 27+): names, addresses and birthdays,
   which no pattern can find. piigrep asks Apple's Foundation Model through the
   `fm` command. The model runs on the Mac; nothing is sent anywhere.
-
-Files are read as UTF-8, as Shift_JIS when they are not UTF-8, or as UTF-16
-when they start with a BOM. Binary files are skipped.
+- **For scripts and CI.** JSON or TSV output, standard input, and grep-like
+  exit statuses (0 found, 1 nothing, 2 error).
 
 ## Install
 
